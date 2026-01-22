@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "medical_coder": "./src/workflow.py:app"
+  },
+  "env": ".env"
+}

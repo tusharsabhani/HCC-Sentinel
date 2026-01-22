@@ -1,0 +1,31 @@
+[tool.poetry]
+name = "ai-medical-coding"
+version = "0.1.0"
+description = "AI Medical Coding Pipeline using LangGraph and Gemini"
+authors = ["Antigravity"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+streamlit = "*"
+langgraph = "*"
+langgraph-cli = {extras = ["inmem"], version = "^0.1.58"}
+grandalf = "*"
+langchain = "*"
+langchain-google-genai = "*"
+pandas = "*"
+python-dotenv = "*"
+pydantic = "*"
+google-generativeai = "^0.8.6"
+pytest = "*"
+pytest-asyncio = "*"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["test"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
