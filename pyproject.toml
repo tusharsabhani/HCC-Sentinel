@@ -25,7 +25,7 @@ dependencies = [
     "uvicorn==0.34.0",
     "python-multipart==0.0.20",
     "firebase-admin==6.6.0",
-    "vercel-blob==0.0.1"
+    "vercel-blob==0.4.2"
 ]
 
 [build-system]
