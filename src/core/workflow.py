@@ -3,9 +3,8 @@ import os
 # To run both streamlit & langgraph dev
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from typing import TypedDict, List, Annotated
+from typing import TypedDict, List
 from langgraph.graph import StateGraph, END
-import operator
 import asyncio
 from infra.llm_service import extract_conditions_from_text
 from infra.file_io import load_hcc_codes
@@ -29,11 +28,11 @@ async def segment_node(state: AgentState):
     return state
 
 async def extraction_node(state: AgentState):
-    """Calls LLM to extract conditions with a 60s retry fallback if empty."""
+    """Calls LLM to extract conditions."""
     text = state["processed_text"]
     result = await extract_conditions_from_text(text)
     
-    # Fallback logic: if empty, sleep 60s and retry once
+    # Fallback retry
     if not result.conditions:
         logger.warning("No conditions extracted. Retrying in 60 seconds...")
         await asyncio.sleep(60)
@@ -43,13 +42,13 @@ async def extraction_node(state: AgentState):
     return state
 
 async def validation_node(state: AgentState):
-    """Validates conditions against HCC CSV and scans text for codes."""
-    hcc_df = load_hcc_codes(state["hcc_reference_path"])
+    """Validates conditions against HCC list."""
+    hcc_list = load_hcc_codes(state["hcc_reference_path"])
     # LLM Matches
-    state["hcc_matches"] = validate_hcc_relevance(state["extracted_conditions"], hcc_df)
+    state["hcc_matches"] = validate_hcc_relevance(state["extracted_conditions"], hcc_list)
     # Regex Matches
     from logic.hcc_lookup import find_hcc_codes_in_text
-    state["regex_matches"] = find_hcc_codes_in_text(state["processed_text"], hcc_df)
+    state["regex_matches"] = find_hcc_codes_in_text(state["processed_text"], hcc_list)
     return state
 
 # Define the graph

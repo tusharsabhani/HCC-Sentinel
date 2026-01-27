@@ -1,15 +1,13 @@
-import pandas as pd
-
-def validate_hcc_relevance(extracted_conditions, hcc_df):
+def validate_hcc_relevance(extracted_conditions, hcc_list):
     """
-    Checks extracted conditions against the HCC reference dataframe by ICD-10 code.
+    Checks extracted conditions against the HCC reference list by ICD-10 code.
     Returns the original condition objects if their code is found in the HCC list.
     """
-    if hcc_df.empty or not extracted_conditions:
+    if not hcc_list or not extracted_conditions:
         return []
     
     # Store HCC codes in a set for O(1) lookup
-    hcc_codes_set = set(hcc_df['ICD-10-CM Codes'].astype(str).str.strip().tolist())
+    hcc_codes_set = {str(row['ICD-10-CM Codes']).strip() for row in hcc_list}
     
     matches = []
     for cond in extracted_conditions:

@@ -1,15 +1,13 @@
-import re
-
-def find_hcc_codes_in_text(text, hcc_df):
+def find_hcc_codes_in_text(text, hcc_list):
     """
-    Scans text for any ICD-10 codes found in the HCC reference CSV using regex.
+    Scans text for any ICD-10 codes found in the HCC reference list using regex.
     Returns a list of matching condition objects (name and code from CSV).
     """
-    if hcc_df.empty:
+    if not hcc_list:
         return []
 
     # Map codes to descriptions
-    code_to_desc = hcc_df.set_index('ICD-10-CM Codes')['Description'].to_dict()
+    code_to_desc = {row['ICD-10-CM Codes']: row['Description'] for row in hcc_list}
     hcc_codes = list(code_to_desc.keys())
     
     # Create a giant regex pattern for all HCC codes

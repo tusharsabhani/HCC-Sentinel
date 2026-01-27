@@ -1,15 +1,15 @@
 import os
 import asyncio
-import pandas as pd
 from typing import List
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import JsonOutputParser, PydanticOutputParser
+from langchain_core.output_parsers import JsonOutputParser
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from infra.logging_config import logger
 
 load_dotenv()
+
 # Pydantic models for structured output
 class MedicalCondition(BaseModel):
     condition_name: str = Field(description="The descriptive name of the medical condition")
@@ -23,12 +23,11 @@ llm = ChatGoogleGenerativeAI(
     model="gemini-flash-latest",
     google_api_key=os.getenv("GOOGLE_API_KEY"),
     temperature=0,
-    max_output_tokens=2048,
 )
 
 async def extract_conditions_from_text(text: str) -> ExtractionResult:
     """
-    Extracts structured medical conditions (name and code) from the text using native JSON parsing.
+    Extracts structured medical conditions using LangChain and Gemini.
     """
     parser = JsonOutputParser()
     
@@ -59,7 +58,6 @@ async def extract_conditions_from_text(text: str) -> ExtractionResult:
     try:
         result = await chain.ainvoke({"passage": text})
         logger.info(f"LLM extraction result: {result}")
-        # Convert raw dict result into ExtractionResult model
         if isinstance(result, dict) and "conditions" in result:
             conditions = [
                 MedicalCondition(**c) for c in result["conditions"] 
