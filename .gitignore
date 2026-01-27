@@ -7,3 +7,4 @@ AI Engineer Technical Test.pdf
 out/
 poetry.lock
 .langgraph_api
+.vscode

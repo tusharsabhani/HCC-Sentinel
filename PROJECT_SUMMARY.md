@@ -36,3 +36,12 @@ The project utilizes **Gemini 2.5 Flash** (via `gemini-flash-latest`). While the
 
 ### 4. Test Suite
 - **Comprehensive Testing**: The project includes a full suite of unit and integration tests covering the LLM service, utility functions, and the core LangGraph workflow to ensure reliability and accurate extraction.
+## Project Structure (Restructured)
+The project follow a decoupled architecture:
+- `src/infra/`: Infrastructure layer (LLM service, File I/O, Logging).
+- `src/core/`: Core orchestration (LangGraph Workflow).
+- `src/logic/`: Business logic and medical rules (HCC lookup, Validation, Utils).
+- `src/apps/`: Consumer applications (Streamlit UI, CLI tool).
+- `test/`: Comprehensive test suite.
+- `codes_template/`: Reference HCC data.
+- `input/`: Default directory for clinical notes.

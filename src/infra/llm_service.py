@@ -7,6 +7,7 @@ from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import JsonOutputParser, PydanticOutputParser
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
+from infra.logging_config import logger
 
 load_dotenv()
 # Pydantic models for structured output
@@ -54,17 +55,10 @@ async def extract_conditions_from_text(text: str) -> ExtractionResult:
         input_variables=["passage"],
     )
     
-    # Configure model with safety settings to prevent empty responses
-    safe_llm = ChatGoogleGenerativeAI(
-        model="gemini-flash-latest", 
-        google_api_key=os.getenv("GOOGLE_API_KEY"),
-        temperature=0,
-    )
-    
-    chain = structured_prompt | safe_llm | parser
+    chain = structured_prompt | llm | parser
     try:
         result = await chain.ainvoke({"passage": text})
-        print(result)
+        logger.info(f"LLM extraction result: {result}")
         # Convert raw dict result into ExtractionResult model
         if isinstance(result, dict) and "conditions" in result:
             conditions = [
@@ -75,5 +69,5 @@ async def extract_conditions_from_text(text: str) -> ExtractionResult:
         
         return ExtractionResult(conditions=[])
     except Exception as e:
-        print(f"Extraction Error: {str(e)}")
+        logger.error(f"Extraction Error: {str(e)}")
         return ExtractionResult(conditions=[])

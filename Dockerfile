@@ -27,8 +27,9 @@ COPY . /app/
 # Create output directory
 RUN mkdir -p /app/out
 
-# Define volumes for external access
-VOLUME ["/app/input", "/app/out"]
+# Expose port for Cloud Run / Local Testing
+EXPOSE 8080
 
-# Set the entrypoint to the main processing script
-ENTRYPOINT ["poetry", "run", "python", "src/main.py"]
+# Default entrypoint runs the API server
+# Usage: docker run -p 8080:8080 -e GOOGLE_API_KEY=...
+ENTRYPOINT ["uvicorn", "api.process:app", "--host", "0.0.0.0", "--port", "8080"]

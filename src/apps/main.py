@@ -3,7 +3,9 @@ import asyncio
 import os
 import glob
 import json
-from workflow import run_pipeline
+from core.workflow import run_pipeline
+from infra.logging_config import logger
+from infra.file_io import read_text_file
 
 # Default Paths
 DEFAULT_INPUT_DIR = "input"
@@ -14,8 +16,7 @@ async def process_file(file_path, hcc_csv, output_dir=None):
     """Processes a single file. If output_dir is provided, saves result to a .txt file."""
     file_name = os.path.basename(file_path)
     
-    with open(file_path, 'r', encoding='utf-8') as f:
-        content = f.read()
+    content = read_text_file(file_path)
     
     result = await run_pipeline(content, hcc_csv)
     
@@ -51,16 +52,16 @@ async def run_batch(input_dir, output_dir, hcc_csv):
     """Processes all files in input_dir and saves results to output_dir."""
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
-        print(f"Created output directory: {output_dir}")
+        logger.info(f"Created output directory: {output_dir}")
 
     input_files = glob.glob(os.path.join(input_dir, "*"))
     input_files = [f for f in input_files if os.path.isfile(f)]
     
     if not input_files:
-        print(f"No files found in {input_dir}")
+        logger.warning(f"No files found in {input_dir}")
         return
 
-    print(f"Found {len(input_files)} files to process in {input_dir}")
+    logger.info(f"Found {len(input_files)} files to process in {input_dir}")
     
     # Process in batches of 4
     for i in range(0, len(input_files), 4):
@@ -68,7 +69,7 @@ async def run_batch(input_dir, output_dir, hcc_csv):
         tasks = [process_file(f, hcc_csv, output_dir) for f in batch]
         results = await asyncio.gather(*tasks)
         for r in results:
-            print(r)
+            logger.info(r)
 
 async def main():
     parser = argparse.ArgumentParser(description="AI Medical Coder CLI")
@@ -83,12 +84,12 @@ async def main():
     if args.input:
         # Single file mode
         if not os.path.exists(args.input):
-            print(f"Error: File {args.input} not found.")
+            logger.error(f"Error: File {args.input} not found.")
             return
-        print(f"Processing single file: {args.input}")
+        logger.info(f"Processing single file: {args.input}")
         result = await process_file(args.input, args.hcc_csv)
-        print("\n--- RESULTS ---")
-        print(json.dumps(result, indent=2))
+        logger.info("\n--- RESULTS ---")
+        logger.info(json.dumps(result, indent=2))
     elif args.batch or not any(vars(args).values()):
         # Batch mode (Default if no args or --batch)
         await run_batch(args.input_dir, args.output_dir, args.hcc_csv)

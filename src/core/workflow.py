@@ -7,8 +7,11 @@ from typing import TypedDict, List, Annotated
 from langgraph.graph import StateGraph, END
 import operator
 import asyncio
-from llm_service import extract_conditions_from_text
-from utils import extract_assessment_plan, validate_hcc_relevance, load_hcc_codes
+from infra.llm_service import extract_conditions_from_text
+from infra.file_io import load_hcc_codes
+from logic.validation import validate_hcc_relevance
+from logic.utils import extract_assessment_plan
+from infra.logging_config import logger
 
 # Define the state of the graph
 class AgentState(TypedDict):
@@ -32,7 +35,7 @@ async def extraction_node(state: AgentState):
     
     # Fallback logic: if empty, sleep 60s and retry once
     if not result.conditions:
-        print("No conditions extracted. Retrying in 60 seconds...")
+        logger.warning("No conditions extracted. Retrying in 60 seconds...")
         await asyncio.sleep(60)
         result = await extract_conditions_from_text(text)
         
@@ -45,7 +48,7 @@ async def validation_node(state: AgentState):
     # LLM Matches
     state["hcc_matches"] = validate_hcc_relevance(state["extracted_conditions"], hcc_df)
     # Regex Matches
-    from utils import find_hcc_codes_in_text
+    from logic.hcc_lookup import find_hcc_codes_in_text
     state["regex_matches"] = find_hcc_codes_in_text(state["processed_text"], hcc_df)
     return state
 

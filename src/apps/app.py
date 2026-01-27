@@ -2,8 +2,8 @@ import streamlit as st
 import asyncio
 import os
 from dotenv import load_dotenv
-from workflow import run_pipeline
-from utils import read_text_file
+from core.workflow import run_pipeline
+from infra.file_io import read_text_file
 import pandas as pd
 
 # Load environment variables
@@ -101,7 +101,7 @@ if uploaded_files:
                                 return ['background-color: rgba(255, 0, 0, 0.2)'] * len(row)
                         
                         styled_extracted = df_extracted.style.apply(color_all_data, axis=1)
-                        st.dataframe(styled_extracted, width='stretch')
+                        st.dataframe(styled_extracted, use_container_width=True)
                     else:
                         st.write("No conditions extracted by LLM.")
                 else:
@@ -125,7 +125,7 @@ if uploaded_files:
                                 return ['background-color: rgba(255, 0, 0, 0.2)'] * len(row)
                         
                         styled_df = df_display.style.apply(style_comparison, axis=1)
-                        st.dataframe(styled_df, width='stretch')
+                        st.dataframe(styled_df, use_container_width=True)
                     else:
                         st.info("No HCC relevant codes found.")
 else:
