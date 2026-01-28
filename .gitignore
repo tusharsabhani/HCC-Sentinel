@@ -8,3 +8,13 @@ out/
 poetry.lock
 .langgraph_api
 .vscode
+hcc-sentinel-firebase-adminsdk-fbsvc-9c015afbf5.json
+firebase-service-account.json
+node_modules/
+venv
+.venv
+__init__.py
+firebase-debug.log 
+firestore-debug.log 
+frontend/dist/ 
+.firebase/

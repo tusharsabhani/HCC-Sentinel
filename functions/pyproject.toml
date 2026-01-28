@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "medical-coder-functions"
+version = "0.1.0"
+description = "Firebase Cloud Functions for Medical Coding"
+authors = ["Punisher"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+firebase-functions = "^0.5.0"
+firebase-admin = "^7.1.0"
+langgraph = "^0.2.68"
+langchain = "^0.3.15"
+langchain-google-genai = "^2.0.9"
+pydantic = "^2.10.6"
+python-dotenv = "^1.0.1"
+google-cloud-storage = "^3.0.0"
+pypdf = "^5.1.0"
+python-docx = "^1.1.2"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

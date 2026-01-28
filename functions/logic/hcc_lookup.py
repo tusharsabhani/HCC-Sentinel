@@ -1,3 +1,5 @@
+import re
+
 def find_hcc_codes_in_text(text, hcc_list):
     """
     Scans text for any ICD-10 codes found in the HCC reference list using regex.
